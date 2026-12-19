@@ -1,0 +1,5 @@
+method,hit@1,hit@3,mrr
+dense,0.562,0.688,0.615
+bm25,0.438,0.75,0.573
+hybrid_rrf,0.625,0.688,0.672
+hybrid_rerank,0.562,0.75,0.656

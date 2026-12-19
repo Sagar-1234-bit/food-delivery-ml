@@ -1,0 +1,4 @@
+method,flagged,precision,recall,f1
+IsolationForest,620,0.0419,0.2063,0.0697
+LOF,620,0.0177,0.0873,0.0295
+ZScore>3,1240,0.1016,1.0,0.1845
