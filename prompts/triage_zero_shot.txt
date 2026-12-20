@@ -1,0 +1,1 @@
+Classify the support ticket into: late_delivery, refund, quality, other. Reply with only the label.

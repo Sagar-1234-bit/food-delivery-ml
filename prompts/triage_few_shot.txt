@@ -1,0 +1,6 @@
+Classify the support ticket into: late_delivery, refund, quality, other.
+Example: "Order 1 hour late hai" -> late_delivery
+Example: "Paise wapas chahiye" -> refund
+Example: "Khana thanda tha" -> quality
+Ticket: {ticket}
+Label:
