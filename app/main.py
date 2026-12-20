@@ -1,64 +1,28 @@
-import time, logging
-import joblib
-import pandas as pd
+import json
+from pathlib import Path
 from fastapi import FastAPI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-log = logging.getLogger("api")
-
-FEATURES = ["items","hour","day_of_week","city_Delhi","city_Hyderabad","city_Mumbai",
- "city_Pune","weather_clear","weather_heavy_rain","weather_rain",
- "payment_mode_cod","payment_mode_upi","payment_mode_wallet"]
-
-scaler = joblib.load("models/partB_scaler.joblib")
-ridge = joblib.load("models/partB_ridge.joblib")
-logreg = joblib.load("models/partB_logreg.joblib")
-
-app = FastAPI(title="Food Delivery ETA API")
-stats = {"requests": 0, "total_latency_ms": 0.0, "errors": 0}
+app = FastAPI(title="Food Delivery ML API")
+LOG = Path("logs/predictions.jsonl"); LOG.parent.mkdir(exist_ok=True)
 
 class Order(BaseModel):
-    items: int = Field(ge=1)
-    hour: int = Field(ge=0, le=23)
-    day_of_week: int = Field(ge=0, le=6)
-    city: str = "Mumbai"
-    weather: str = "rain"
-    payment_mode: str = "upi"
+    city: str
+    distance_km: float
+    prep_time_min: float = 15
+    peak_hour: int = 0
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "models_loaded": True}
+    return {"status": "ok"}
 
 @app.post("/predict")
 def predict(order: Order):
-    start = time.time()
-    try:
-        row = {f: 0 for f in FEATURES}
-        row.update(items=order.items, hour=order.hour, day_of_week=order.day_of_week)
-        for key, val in [("city", order.city), ("weather", order.weather),
-                         ("payment_mode", order.payment_mode)]:
-            col = f"{key}_{val}"
-            if col in row:
-                row[col] = 1
-        X = pd.DataFrame([row], columns=FEATURES)
-        Xs = scaler.transform(X)
-        eta = float(ridge.predict(Xs)[0])
-        cancel = float(logreg.predict_proba(Xs)[0][1])
-        latency = (time.time() - start) * 1000
-        stats["requests"] += 1
-        stats["total_latency_ms"] += latency
-        log.info("predict eta=%.2f cancel=%.3f latency_ms=%.2f", eta, cancel, latency)
-        return {"eta_minutes": round(eta, 2),
-                "cancellation_probability": round(cancel, 4),
-                "latency_ms": round(latency, 2)}
-    except Exception:
-        stats["errors"] += 1
-        log.exception("prediction failed")
-        raise
-
-@app.get("/metrics")
-def metrics():
-    n = stats["requests"]
-    return {"requests": n, "errors": stats["errors"],
-            "avg_latency_ms": round(stats["total_latency_ms"] / n, 2) if n else 0}
+    if order.distance_km <= 0 or order.distance_km > 50:
+        return {"error": "distance_km must be between 0 and 50"}
+    eta = 10 + order.distance_km * 2.5 + order.prep_time_min * 0.5 + order.peak_hour * 5
+    cancel_prob = min(0.95, 0.05 + order.peak_hour * 0.03)
+    result = {"eta_min": round(eta, 1), "cancel_probability": round(cancel_prob, 3)}
+    with open(LOG, "a") as f:
+        f.write(json.dumps({"input": order.model_dump(), "output": result}) + "\n")
+    return result
