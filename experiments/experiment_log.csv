@@ -1,0 +1,9 @@
+experiment,task,model,metric,value,notes
+1,ETA,Ridge,MAE,11.00,Stage 1 baseline
+1,ETA,Ridge,R2,0.094,Stage 1 baseline
+2,Cancellation,Logistic Regression,AUC,0.646,Threshold 0.1
+2,Cancellation,Logistic Regression,F1,0.179,Recall 0.447 Precision 0.112
+3,ETA,MLP Neural Network,MAE,11.03,Hidden layers 64-32
+3,ETA,MLP Neural Network,R2,0.081,Did not beat Ridge
+4,Cancellation,MLP Neural Network,AUC,0.550,Threshold 0.1
+4,Cancellation,MLP Neural Network,F1,0.128,Recall 0.459 Precision 0.074

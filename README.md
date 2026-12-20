@@ -29,3 +29,10 @@ python -m pytest tests -v
 ## Docker
 docker build -t food-eta-api .
 docker run -p 8000:8000 food-eta-api
+
+## Additional reproduction commands
+python scripts/run_part_b_neural.py
+python scripts/run_part_e_responsible.py
+python scripts/run_part_e_monitor.py
+python scripts/run_part_e_drift.py
+python scripts/run_part_e_gates.py
